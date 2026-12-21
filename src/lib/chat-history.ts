@@ -1,8 +1,29 @@
 import { useSyncExternalStore } from 'react';
 
 export interface ChatMessage {
+  /** Set on streamed assistant replies so chunks update the right message. */
+  id?: string;
   role: 'user' | 'assistant';
   content: string;
+}
+
+/** Unique id for a message. Does not need a secure context (unlike crypto.randomUUID). */
+export function createMessageId(): string {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/**
+ * Set the content of the message with the given id, leaving every other message
+ * (including ones added later by another tab) in place. Returns `messages`
+ * unchanged if no message has that id, e.g. because the history was cleared.
+ */
+export function updateMessageContent(
+  messages: ChatMessage[],
+  id: string,
+  content: string,
+): ChatMessage[] {
+  if (!messages.some((m) => m.id === id)) return messages;
+  return messages.map((m) => (m.id === id ? { ...m, content } : m));
 }
 
 type ChatHistoryUpdate = ChatMessage[] | ((prev: ChatMessage[]) => ChatMessage[]);

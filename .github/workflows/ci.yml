@@ -35,4 +35,5 @@ jobs:
       - run: npx prisma generate
       - run: npx tsc --noEmit
       - run: npm run lint
+      - run: npm test
       - run: npm run build

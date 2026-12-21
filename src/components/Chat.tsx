@@ -6,7 +6,9 @@ import Link from 'next/link';
 import {
   type ChatMessage,
   clearChatHistory,
+  createMessageId,
   setChatHistory,
+  updateMessageContent,
   useChatHistory,
 } from '@/lib/chat-history';
 
@@ -65,7 +67,11 @@ export default function Chat({ userEmail }: { userEmail: string }) {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: updatedMessages, model: selectedModel }),
+        // The local id is client-only; send the same { role, content } shape as before.
+        body: JSON.stringify({
+          messages: updatedMessages.map(({ role, content }) => ({ role, content })),
+          model: selectedModel,
+        }),
       });
 
       if (response.status === 402) {
@@ -84,16 +90,14 @@ export default function Chat({ userEmail }: { userEmail: string }) {
       const decoder = new TextDecoder();
       let content = '';
 
-      setChatHistory((prev) => [...prev, { role: 'assistant', content: '' }]);
+      const assistantId = createMessageId();
+      setChatHistory((prev) => [...prev, { id: assistantId, role: 'assistant', content: '' }]);
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         content += decoder.decode(value, { stream: true });
-        setChatHistory((prev) => [
-          ...prev.slice(0, -1),
-          { role: 'assistant', content },
-        ]);
+        setChatHistory((prev) => updateMessageContent(prev, assistantId, content));
       }
     } catch {
       setChatHistory((prev) => [
