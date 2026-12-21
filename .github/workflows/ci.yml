@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Typecheck, lint and build
+    runs-on: ubuntu-latest
+    env:
+      # Placeholder values so `next build` can evaluate route modules; no live calls are made.
+      DATABASE_URL: file:./ci.db
+      DODO_API_KEY: placeholder
+      DODO_WEBHOOK_SECRET: whsec_dGhpc19pc19hX3BsYWNlaG9sZGVyX3ZhbHVl
+      DODO_PRODUCT_ID: pdt_placeholder
+      DODO_CREDIT_ENTITLEMENT_ID: placeholder
+      FIREWORKS_API_KEY: placeholder
+      JWT_SECRET: placeholder-jwt-secret-at-least-32-chars
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Block malicious packages (safe-chain)
+        uses: dodopayments/safe-chain-action@40f16a735d6ecc13992f0d2fde6e56a4da5e54e8 # v1.0.0
+        with:
+          enabled: ${{ vars.SAFE_CHAIN_ENABLED != 'false' }}
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm run build
