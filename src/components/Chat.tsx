@@ -3,6 +3,12 @@
 import { useState, useEffect, useRef, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import {
+  type ChatMessage,
+  clearChatHistory,
+  setChatHistory,
+  useChatHistory,
+} from '@/lib/chat-history';
 
 const MODELS = [
   { id: 'accounts/fireworks/models/deepseek-v3p1', name: 'DeepSeek V3.1' },
@@ -10,13 +16,6 @@ const MODELS = [
   { id: 'accounts/fireworks/models/kimi-k2-thinking', name: 'Kimi K2 Thinking' },
   { id: 'accounts/fireworks/models/qwen3-vl-30b-a3b-instruct', name: 'Qwen3 VL 30B' },
 ];
-
-const STORAGE_KEY = 'chat_messages';
-
-interface Message {
-  role: 'user' | 'assistant';
-  content: string;
-}
 
 interface BalanceInfo {
   balance: number;
@@ -26,7 +25,7 @@ interface BalanceInfo {
 
 export default function Chat({ userEmail }: { userEmail: string }) {
   const router = useRouter();
-  const [messages, setMessages] = useState<Message[]>([]);
+  const messages = useChatHistory();
   const [input, setInput] = useState('');
   const [selectedModel, setSelectedModel] = useState(MODELS[0].id);
   const [isLoading, setIsLoading] = useState(false);
@@ -42,20 +41,8 @@ export default function Chat({ userEmail }: { userEmail: string }) {
   };
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        setMessages(JSON.parse(saved));
-      } catch {
-        localStorage.removeItem(STORAGE_KEY);
-      }
-    }
     fetchBalance();
   }, []);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
-  }, [messages]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -68,9 +55,9 @@ export default function Chat({ userEmail }: { userEmail: string }) {
     const trimmed = input.trim();
     if (!trimmed || isLoading || isBlocked) return;
 
-    const userMessage: Message = { role: 'user', content: trimmed };
+    const userMessage: ChatMessage = { role: 'user', content: trimmed };
     const updatedMessages = [...messages, userMessage];
-    setMessages(updatedMessages);
+    setChatHistory(updatedMessages);
     setInput('');
     setIsLoading(true);
 
@@ -82,7 +69,7 @@ export default function Chat({ userEmail }: { userEmail: string }) {
       });
 
       if (response.status === 402) {
-        setMessages((prev) => [
+        setChatHistory((prev) => [
           ...prev,
           { role: 'assistant', content: 'No active subscription. Visit /pricing to subscribe.' },
         ]);
@@ -97,19 +84,19 @@ export default function Chat({ userEmail }: { userEmail: string }) {
       const decoder = new TextDecoder();
       let content = '';
 
-      setMessages((prev) => [...prev, { role: 'assistant', content: '' }]);
+      setChatHistory((prev) => [...prev, { role: 'assistant', content: '' }]);
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         content += decoder.decode(value, { stream: true });
-        setMessages((prev) => [
+        setChatHistory((prev) => [
           ...prev.slice(0, -1),
           { role: 'assistant', content },
         ]);
       }
     } catch {
-      setMessages((prev) => [
+      setChatHistory((prev) => [
         ...prev,
         { role: 'assistant', content: 'Something went wrong. Please try again.' },
       ]);
@@ -123,11 +110,6 @@ export default function Chat({ userEmail }: { userEmail: string }) {
   const handleSignOut = async () => {
     await fetch('/api/auth/signout', { method: 'POST' });
     router.push('/auth/signin');
-  };
-
-  const clearHistory = () => {
-    setMessages([]);
-    localStorage.removeItem(STORAGE_KEY);
   };
 
   const showTypingDot =
@@ -155,7 +137,7 @@ export default function Chat({ userEmail }: { userEmail: string }) {
         </select>
 
         <button
-          onClick={clearHistory}
+          onClick={clearChatHistory}
           className="text-sm text-gray-500 hover:text-gray-800 px-2 py-1.5 rounded-lg hover:bg-gray-100 transition-colors"
         >
           Clear
