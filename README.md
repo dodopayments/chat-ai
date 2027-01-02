@@ -22,7 +22,7 @@ Served via Fireworks AI:
 | DeepSeek V3.1 | `accounts/fireworks/models/deepseek-v3p1` |
 | GPT-OSS 20B | `accounts/fireworks/models/gpt-oss-20b` |
 | Kimi K2 Thinking | `accounts/fireworks/models/kimi-k2-thinking` |
-| Qwen3 VL 30B | `accounts/fireworks/models/qwen3-vl-30b-instruct` |
+| Qwen3 VL 30B | `accounts/fireworks/models/qwen3-vl-30b-a3b-instruct` |
 
 ## Tech Stack
 

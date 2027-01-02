@@ -13,7 +13,7 @@ When credits run out, the chat input is blocked until the user resubscribes.
 ```env
 DODO_API_KEY=""                  # Bearer token for Dodo API calls
 DODO_WEBHOOK_SECRET=""           # Signing secret to verify incoming webhooks
-DODO_PRODUCT_ID=""               # The prod_... ID of your usage-based billing product
+DODO_PRODUCT_ID=""               # The pdt_... ID of your usage-based billing product
 DODO_CREDIT_ENTITLEMENT_ID=""    # The cde_... ID of your credit entitlement
 NEXT_PUBLIC_APP_URL=""           # Your app's base URL (used for checkout return_url)
 ```
