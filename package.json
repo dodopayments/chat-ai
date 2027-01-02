@@ -28,7 +28,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
-    "prisma": "^6.19.2",
+    "prisma": "^8.0.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
