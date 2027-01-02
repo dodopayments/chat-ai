@@ -103,7 +103,7 @@ entitlement above.
   - Low Balance Threshold (%): `20`
   - Allow proration: off
 
-After clicking **Add Product**, **copy the `prod_...` ID** and set it as
+After clicking **Add Product**, **copy the `pdt_...` ID** and set it as
 `DODO_PRODUCT_ID`.
 
 ---
@@ -113,7 +113,7 @@ After clicking **Add Product**, **copy the `prod_...` ID** and set it as
 ```env
 DODO_API_KEY="BELAC..."
 DODO_WEBHOOK_SECRET="whsec_..."
-DODO_PRODUCT_ID="prod_..."
+DODO_PRODUCT_ID="pdt_..."
 DODO_CREDIT_ENTITLEMENT_ID="cde_..."
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 ```
